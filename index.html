@@ -185,6 +185,19 @@ textarea#lkIn{width:100%;font:inherit;font-size:16px;padding:10px;border:1px sol
 .sh-note{font-size:.7em;color:var(--sub);margin-top:.5em;text-align:right}
 .gs.off{opacity:.5}
 .gs.off .need{text-decoration:line-through}
+.ev-d{font-weight:700;margin:12px 0 4px;display:flex;gap:8px;align-items:baseline}
+.ev-d small{color:var(--sub);font-weight:400}
+.ev-d.today{color:#dc2626}
+.ev-d.past{opacity:.55}
+.ev-i{display:flex;gap:8px;align-items:center;padding:8px;border-radius:8px;background:var(--bg);margin-bottom:6px;cursor:pointer}
+.ev-i.past{opacity:.55}
+.ev-c{flex:none;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+.ev-t{flex:none;font-size:13px;color:var(--sub)}
+.ev-n{flex:1;min-width:0;word-break:break-all}
+.er{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;padding:8px;border-radius:10px;background:var(--bg);border-left:4px solid #2563eb}
+.er input,.er select{font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);min-width:0}
+.er .ed{flex:1 1 130px}.er .etm{flex:0 1 110px}.er .ec{flex:1 1 80px}.er .en{flex:1 1 60%}
+.er .x{flex:0 0 32px}
 #toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-200%);background:var(--text);color:var(--bg);padding:14px 20px;border-radius:12px;font-weight:600;transition:transform .3s;z-index:10;max-width:90%;text-align:center}
 #toast.show{transform:translate(-50%,0)}
 </style>
@@ -229,7 +242,14 @@ textarea#lkIn{width:100%;font:inherit;font-size:16px;padding:10px;border:1px sol
       <div class="cal" id="cal"></div>
       <div class="info" id="mtot"></div><div class="info" id="mfin"></div><div class="info" id="mjob"></div><div class="info" id="meat"></div>
     </div>
-    <div class="card"><h2 id="dt"></h2><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div id="dd" style="font-size:22px;font-weight:700"></div><label class="eat-lb" id="eatLb"><input type="checkbox" id="eatChk">🍽 外食</label></div><div id="dw" class="info" style="text-align:left"></div><div id="dj" class="info" style="text-align:left"></div><textarea id="memo" rows="4" placeholder="この日のメモ(勉強内容・振り返りなど。画像も貼り付けできます)"></textarea>
+    <div class="card" id="evCard"><h2>📌 これからの予定</h2>
+      <div id="evFilter" style="margin-bottom:4px"></div>
+      <div id="evDigest"></div>
+      <label class="chk"><input type="checkbox" id="evPast">過去の予定も表示</label>
+      <button class="sec sm" id="evAdd2" style="width:100%"></button>
+    </div>
+    <div class="card"><h2 id="dt"></h2><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div id="dd" style="font-size:22px;font-weight:700"></div><label class="eat-lb" id="eatLb"><input type="checkbox" id="eatChk">🍽 外食</label></div><div id="dw" class="info" style="text-align:left"></div><div id="dj" class="info" style="text-align:left"></div>
+      <div id="evBox" style="margin-top:12px"><h2 style="font-size:14px">📌 この日の予定</h2><div id="evList"></div><button class="sec sm" id="evAdd" style="width:100%">＋ 予定を追加</button></div><textarea id="memo" rows="4" placeholder="この日のメモ(勉強内容・振り返りなど。画像も貼り付けできます)"></textarea>
       <div class="btns" style="margin-top:8px"><button class="sec sm" id="imgBtn">🖼 画像を選択</button></div>
       <input type="file" id="imgFile" accept="image/*" multiple hidden>
       <div class="info" id="imgMsg" style="text-align:left;min-height:16px"></div>
@@ -468,9 +488,9 @@ function renderCal(){
   for(var d=1;d<=days;d++){var k=vy+'-'+String(vm+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),s=rec[k]||0;tot+=s;
     var a=s>0?Math.min(70,15+s/3600*20):0;
     h+='<div class="d'+(k===td?' today':'')+(k===sel?' sel':'')+(eat[k]?' eat':'')+'" data-k="'+k+'" style="--sa:'+a+'%"><b>'+d+'<span class="mk">'+mkStr(k)+'</span></b>'+(s>0?shortD(s)+'<br>'+'🐾'.repeat(Math.min(3,Math.ceil(s/3600))):'')+'</div>'}
-  $('cal').innerHTML=h;$('mtot').textContent='今月の勉強合計: '+longD(tot);var ft=finTotals(mk(vy,vm));$('mfin').textContent=((fin[mk(vy,vm)]||[]).length||jobsOf(mk(vy,vm)).length)?'💰 収入 '+yen(ft.i)+' / 支出 '+yen(ft.o)+' / 収支 '+yen(ft.i-ft.o):'';showDay();updMeat();updMjob();
+  $('cal').innerHTML=h;$('mtot').textContent='今月の勉強合計: '+longD(tot);var ft=finTotals(mk(vy,vm));$('mfin').textContent=((fin[mk(vy,vm)]||[]).length||jobsOf(mk(vy,vm)).length)?'💰 収入 '+yen(ft.i)+' / 支出 '+yen(ft.o)+' / 収支 '+yen(ft.i-ft.o):'';showDay();updMeat();updMjob();evRenderDigest();
 }
-function showDay(){var p=sel.split('-');$('dt').textContent=(+p[1])+'月'+(+p[2])+'日の学習時間';$('dd').textContent=(rec[sel]||0)>0?longD(rec[sel]):'記録なし';var w=rec['w:'+sel]||0;$('dw').textContent=w>0?'💪 筋トレ: '+longD(w):'';$('memo').value=memo[sel]||'';lkRender();eatUi();imgRender();
+function showDay(){var p=sel.split('-');$('dt').textContent=(+p[1])+'月'+(+p[2])+'日の学習時間';$('dd').textContent=(rec[sel]||0)>0?longD(rec[sel]):'記録なし';var w=rec['w:'+sel]||0;$('dw').textContent=w>0?'💪 筋トレ: '+longD(w):'';$('memo').value=memo[sel]||'';lkRender();eatUi();imgRender();evRenderDay();
   var js=jobs.filter(function(j){return j.d===sel&&j.a>0}),jsum=0,jn=[];js.forEach(function(j){jsum+=j.a;if(j.n)jn.push(j.n)});
   $('dj').textContent=js.length?'💼 バイト: '+yen(jsum)+(jn.length?'('+jn.join('、')+')':''):''}
 $('cal').onclick=function(e){var el=e.target.closest('.d');if(el&&el.dataset.k){sel=el.dataset.k;renderCal()}};
@@ -747,7 +767,7 @@ $('lkList').addEventListener('click',function(e){var row=e.target.closest('.lk')
 
 /* ---------- 印(カレンダー)と画像 ---------- */
 var imgc=load('st_imgcnt_v1')||{},idb=null,imgUrls=[],imgCur=0;
-function mkStr(k){return (memo[k]?'📝':'')+(links[k]&&links[k].length?'🔗':'')+(jobOn(k)?'💼':'')+(imgc[k]?'🖼':'')}
+function mkStr(k){return (evOn(k)?'📌':'')+(memo[k]?'📝':'')+(links[k]&&links[k].length?'🔗':'')+(jobOn(k)?'💼':'')+(imgc[k]?'🖼':'')}
 function mkUpd(k){var d=document.querySelector('#cal .d[data-k="'+k+'"]');if(!d)return;d.classList.toggle('eat',!!eat[k]);var c=d.querySelector('.mk');if(c)c.textContent=mkStr(k)}
 function idbOpen(){return new Promise(function(res,rej){if(idb)return res(idb);var r=indexedDB.open('studytimer',1);
   r.onupgradeneeded=function(){r.result.createObjectStore('imgs',{keyPath:'id',autoIncrement:true}).createIndex('day','day')};
@@ -979,7 +999,7 @@ $('job_l').addEventListener('input',function(e){var row=e.target.closest('.jr');
   else if(e.target.classList.contains('jn'))j.n=e.target.value;
   else if(e.target.classList.contains('jd')&&e.target.value){j.d=e.target.value;jdDirty=true;finSum()}
   jobSave()});
-$('job_l').addEventListener('focusout',function(e){if(!e.target.classList.contains('jd')||!jdDirty)return;
+$('job_l').addEventListener('focusout',function(e){if(!jdDirty)return;
   setTimeout(function(){if(!jdDirty)return;var a=document.activeElement;if(a&&$('job_l').contains(a)&&a.tagName==='INPUT')return;jdDirty=false;renderFin()},250)});
 $('job_l').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList.contains('jd'))e.target.blur()});
 $('job_l').addEventListener('click',function(e){var row=e.target.closest('.jr');if(!row||!e.target.dataset.jdel)return;var j=jobById(row);if(!j)return;
@@ -1026,6 +1046,49 @@ $('grpSum').addEventListener('click',function(e){var b=e.target.closest('button'
   if(b.dataset.eyeall){grpOff=[];save('st_grpoff_v1',grpOff);finSum();return}
   if(!b.dataset.eye)return;var box=b.closest('.gs'),id=box.dataset.gid,i=grpOff.indexOf(id);
   if(i<0)grpOff.push(id);else grpOff.splice(i,1);save('st_grpoff_v1',grpOff);finSum()});
+
+/* ---------- 予定(面接など) ---------- */
+var evs=load('st_ev_v1')||[],EVC={'面接':'#dc2626','予定':'#2563eb','締切':'#ea580c','その他':'#64748b'},evFilt='すべて',evTouched={},evDirty=false;
+function evSave(){save('st_ev_v1',evs)}
+function evOn(k){return evs.some(function(e){return e.d===k})}
+function evById(id){for(var i=0;i<evs.length;i++)if(String(evs[i].id)===String(id))return evs[i];return null}
+function evSorted(){return evs.slice().sort(function(a,b){var x=a.t||'99:99',y=b.t||'99:99';return a.d<b.d?-1:a.d>b.d?1:x<y?-1:x>y?1:a.id-b.id})}
+function evWd(d){return '日月火水木金土'.charAt(new Date(d+'T00:00:00').getDay())}
+function evRel(d){var n=Math.round((new Date(d+'T00:00:00')-new Date(dayKey()+'T00:00:00'))/86400000);return n===0?'今日':n===1?'明日':n>1?'あと'+n+'日':(-n)+'日前'}
+function evDate(d){var p=d.split('-');return (+p[1])+'/'+(+p[2])+'('+evWd(d)+')'}
+function evRenderDigest(){var today=dayKey(),past=$('evPast').checked,list=evSorted().filter(function(e){return past||e.d>=today}),cats={},h='',f='',shown=0,last='';
+  list.forEach(function(e){cats[e.c]=1});if(evFilt!=='すべて'&&!cats[evFilt])evFilt='すべて';
+  f='<button class="chip'+(evFilt==='すべて'?' on':'')+'" data-ef="すべて">すべて</button>';
+  Object.keys(EVC).forEach(function(k){if(cats[k])f+='<button class="chip'+(evFilt===k?' on':'')+'" data-ef="'+k+'"><span class="dot" style="background:'+EVC[k]+'"></span>'+k+'</button>'});
+  list=list.filter(function(e){return evFilt==='すべて'||e.c===evFilt});
+  list.forEach(function(e){if(shown>=40)return;shown++;var isPast=e.d<today;
+    if(e.d!==last){last=e.d;h+='<div class="ev-d'+(e.d===today?' today':'')+(isPast?' past':'')+'">'+evDate(e.d)+'<small>'+evRel(e.d)+'</small></div>'}
+    h+='<div class="ev-i'+(isPast?' past':'')+'" data-d="'+e.d+'"><span class="ev-c" style="background:'+(EVC[e.c]||'#64748b')+'">'+esc(e.c)+'</span>'+(e.t?'<span class="ev-t">'+esc(e.t)+'</span>':'')+'<span class="ev-n">'+esc(e.n||'(題名なし)')+'</span></div>'});
+  if(list.length>40)h+='<div class="info">ほかに '+(list.length-40)+' 件あります</div>';
+  $('evFilter').innerHTML=Object.keys(cats).length?f:'';
+  $('evDigest').innerHTML=h||'<div class="info" style="text-align:left">予定はありません。下のボタンか、日付をタップして「この日の予定」から追加できます。</div>';
+  var p=sel.split('-');$('evAdd2').textContent='＋ '+(+p[1])+'/'+(+p[2])+' に予定を追加'}
+function evRowHtml(e){return '<div class="er" data-id="'+e.id+'" style="border-left-color:'+(EVC[e.c]||'#64748b')+'"><input type="date" class="ed" value="'+esc(e.d)+'"><input type="time" class="etm" value="'+esc(e.t||'')+'"><select class="ec">'+Object.keys(EVC).map(function(k){return '<option'+(k===e.c?' selected':'')+'>'+k+'</option>'}).join('')+'</select><input type="text" class="en" placeholder="題名(例: A社 一次面接)" value="'+esc(e.n)+'"><button class="x" data-evdel="1">✕</button></div>'}
+function evRenderDay(){var l=evSorted().filter(function(e){return e.d===sel});$('evList').innerHTML=l.length?l.map(evRowHtml).join(''):'<div class="info" style="text-align:left">この日の予定はありません</div>'}
+function evJump(d){var p=d.split('-');vy=+p[0];vm=+p[1]-1;sel=d;renderCal();try{$('dt').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
+function evAddHere(){evs.push({id:Date.now()+Math.random(),d:sel,t:'',n:'',c:'予定'});evSave();evRenderDay();mkUpd(sel);evRenderDigest();
+  var r=$('evList').querySelectorAll('.en');if(r.length){try{$('evBox').scrollIntoView({block:'center'})}catch(e){}r[r.length-1].focus()}}
+$('evAdd').onclick=evAddHere;$('evAdd2').onclick=evAddHere;
+$('evPast').onchange=evRenderDigest;
+$('evFilter').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;evFilt=b.dataset.ef;evRenderDigest()});
+$('evDigest').addEventListener('click',function(e){var r=e.target.closest('.ev-i');if(r)evJump(r.dataset.d)});
+$('evList').addEventListener('input',function(e){var row=e.target.closest('.er');if(!row)return;var ev=evById(row.dataset.id);if(!ev)return;var c=e.target.classList;
+  if(c.contains('en'))ev.n=e.target.value;
+  else if(c.contains('etm'))ev.t=e.target.value;
+  else if(c.contains('ec')){ev.c=e.target.value;row.style.borderLeftColor=EVC[ev.c]||'#64748b'}
+  else if(c.contains('ed')&&e.target.value){evTouched[ev.d]=1;ev.d=e.target.value;evTouched[ev.d]=1;evDirty=true}
+  evSave();evRenderDigest()});
+$('evList').addEventListener('focusout',function(e){if(!evDirty)return;
+  setTimeout(function(){if(!evDirty)return;var a=document.activeElement;if(a&&$('evList').contains(a)&&a.tagName==='INPUT')return;
+    evDirty=false;var t=evTouched;evTouched={};evRenderDay();Object.keys(t).forEach(mkUpd)},250)});
+$('evList').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList.contains('ed'))e.target.blur()});
+$('evList').addEventListener('click',function(e){var row=e.target.closest('.er');if(!row||!e.target.dataset.evdel)return;var ev=evById(row.dataset.id);if(!ev)return;
+  evs.splice(evs.indexOf(ev),1);evSave();evRenderDay();mkUpd(ev.d);evRenderDigest()});
 
 bindOpts();renderSteps();setPhase('idle','🐾 待機中');idleView();restoreTimer();
 })();

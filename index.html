@@ -198,6 +198,19 @@ textarea#lkIn{width:100%;font:inherit;font-size:16px;padding:10px;border:1px sol
 .er input,.er select{font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);min-width:0}
 .er .ed{flex:1 1 130px}.er .etm{flex:0 1 110px}.er .ec{flex:1 1 80px}.er .en{flex:1 1 60%}
 .er .x{flex:0 0 32px}
+#calcFab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:54px;height:54px;flex:none;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:var(--study);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:25}
+#calcFab[hidden],#calc[hidden]{display:none}
+#calc{position:fixed;z-index:28;right:16px;bottom:calc(82px + env(safe-area-inset-bottom,0px));width:min(300px,92vw);padding:8px 10px 10px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.35);-webkit-user-select:none;user-select:none}
+#calcBar{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--sub);font-weight:700;padding:2px 2px 6px;cursor:grab;touch-action:none}
+#calcBar button{flex:0 0 auto;background:transparent;color:var(--sub);padding:2px 8px;font-size:16px}
+#calcExp{min-height:20px;font-size:14px;color:var(--sub);text-align:right;word-break:break-all}
+#calcRes{font-size:32px;font-weight:800;text-align:right;word-break:break-all;line-height:1.15;margin-bottom:8px}
+#calcKeys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ck{flex:none;padding:0;height:48px;font-size:20px;font-weight:700;border-radius:12px;background:var(--bg);color:var(--text);border:1px solid var(--line);touch-action:manipulation}
+.ck.op{color:var(--study)}
+.ck.fn{color:#dc2626}
+.ck.eq{background:var(--study);color:#fff;border-color:var(--study)}
+.ck:active{filter:brightness(.92)}
 #toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-200%);background:var(--text);color:var(--bg);padding:14px 20px;border-radius:12px;font-weight:600;transition:transform .3s;z-index:10;max-width:90%;text-align:center}
 #toast.show{transform:translate(-50%,0)}
 </style>
@@ -275,7 +288,7 @@ textarea#lkIn{width:100%;font:inherit;font-size:16px;padding:10px;border:1px sol
       </div></div>
     </div>
   </div>
-  <div id="pF" hidden>
+  <div id="pF" hidden style="padding-bottom:76px">
     <div class="card">
       <div class="mh"><button class="sec" id="fpm">◀</button><span id="fmt"></span><button class="sec" id="fnm">▶</button></div>
       <div class="sum"><div><small>収入</small><b id="s_in"></b></div><div><small>支出</small><b id="s_out"></b></div><div><small>収支</small><b id="s_bal"></b></div></div>
@@ -356,6 +369,20 @@ textarea#lkIn{width:100%;font:inherit;font-size:16px;padding:10px;border:1px sol
     <div id="shChips" style="margin-top:6px"></div></div>
   <div id="shWrap"><div id="shCard"></div></div>
   <div id="shBar" class="btns"><button class="sec" id="shReset">すべて表示</button><button id="shShot">スクショ用に表示</button><button class="sec" id="shClose">とじる</button></div>
+</div>
+<button id="calcFab" hidden aria-label="電卓を開く"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><rect x="7" y="5" width="10" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg></button>
+<div id="calc" hidden>
+  <div id="calcBar"><span>電卓</span><button id="calcClose" aria-label="とじる">✕</button></div>
+  <div id="calcExp"></div>
+  <div id="calcRes">0</div>
+  <div id="calcKeys">
+    <button class="ck fn" data-k="C">C</button><button class="ck fn" data-k="B">⌫</button><button class="ck fn" data-k="%">%</button><button class="ck op" data-k="/">÷</button>
+    <button class="ck" data-k="7">7</button><button class="ck" data-k="8">8</button><button class="ck" data-k="9">9</button><button class="ck op" data-k="*">×</button>
+    <button class="ck" data-k="4">4</button><button class="ck" data-k="5">5</button><button class="ck" data-k="6">6</button><button class="ck op" data-k="-">−</button>
+    <button class="ck" data-k="1">1</button><button class="ck" data-k="2">2</button><button class="ck" data-k="3">3</button><button class="ck op" data-k="+">+</button>
+    <button class="ck" data-k="0">0</button><button class="ck" data-k="00">00</button><button class="ck" data-k=".">.</button><button class="ck eq" data-k="=">=</button>
+  </div>
+  <button class="sec sm" id="calcCopy" style="width:100%;margin-top:8px">結果をコピー</button>
 </div>
 <div id="imgView" hidden><img id="imgBig" alt=""><div class="btns"><button class="sec" id="imgDel">🗑 削除</button><button id="imgClose">とじる</button></div></div>
 <div id="admView" hidden><div class="card" style="width:min(360px,92vw);margin:0">
@@ -497,7 +524,7 @@ $('cal').onclick=function(e){var el=e.target.closest('.d');if(el&&el.dataset.k){
 $('pm').onclick=function(){vm--;if(vm<0){vm=11;vy--}renderCal()};
 $('nm').onclick=function(){vm++;if(vm>11){vm=0;vy++}renderCal()};
 function tab(n){['T','R','F','P'].forEach(function(k){$('p'+k).hidden=k!==n;$('t'+k).className=k===n?'on':''});
-  if(n==='R'){saveRec();renderCal()}if(n==='F')renderFin();if(n==='P')renderPet();rLockUpd()}
+  if(n==='R'){saveRec();renderCal()}if(n==='F')renderFin();if(n==='P')renderPet();rLockUpd();calcShow(n==='F')}
 $('tT').onclick=function(){tab('T')};$('tR').onclick=function(){tab('R')};$('tF').onclick=function(){tab('F')};$('tP').onclick=function(){tab('P')};
 window.addEventListener('pagehide',function(){saveRec()});
 
@@ -1089,6 +1116,55 @@ $('evList').addEventListener('focusout',function(e){if(!evDirty)return;
 $('evList').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList.contains('ed'))e.target.blur()});
 $('evList').addEventListener('click',function(e){var row=e.target.closest('.er');if(!row||!e.target.dataset.evdel)return;var ev=evById(row.dataset.id);if(!ev)return;
   evs.splice(evs.indexOf(ev),1);evSave();evRenderDay();mkUpd(ev.d);evRenderDigest()});
+
+/* ---------- 電卓(家計タブ。家計のデータには反映しない) ---------- */
+var CK={e:'',eq:false,prev:'',res:0};
+function calcShow(on){$('calcFab').hidden=!on;if(!on)$('calc').hidden=true}
+function ckLastNum(){var m=CK.e.match(/[0-9.]*$/);return m?m[0]:''}
+function ckEval(e){if(!e)return null;var x=e.replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');if(/[+\-*\/.]$/.test(x))x=x.slice(0,-1);
+  if(!x||!/^[0-9+\-*\/().]+$/.test(x)||/\/\/|\/\*/.test(x))return null;
+  try{var r=Function('"use strict";return ('+x+')')();if(!isFinite(r))return 'エラー';return parseFloat(r.toPrecision(12))}catch(err){return null}}
+function ckFmt(r){return typeof r==='string'?r:r.toLocaleString('ja-JP',{maximumFractionDigits:8})}
+function ckPlain(r){return r.toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:10})}
+function ckPretty(e){return e.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−')}
+function ckUi(){var r=ckEval(CK.e);
+  $('calcExp').textContent=CK.eq?ckPretty(CK.prev)+' =':ckPretty(CK.e);
+  $('calcRes').textContent=CK.eq?ckFmt(CK.res):(r===null?(CK.e?ckPretty(ckLastNum()||CK.e.slice(-1)):'0'):ckFmt(r))}
+function ckKey(k){var e=CK.e,last=e.slice(-1);
+  if(k==='C'){CK.e='';CK.eq=false;CK.prev='';ckUi();return}
+  if(k==='B'){if(CK.eq){CK.eq=false}CK.e=CK.e.slice(0,-1);ckUi();return}
+  if(k==='='){var r=ckEval(CK.e);if(r===null)return;CK.prev=CK.e;CK.res=r;CK.eq=true;CK.e=typeof r==='string'?'':ckPlain(r);ckUi();return}
+  var isOp=/[+\-*\/]/.test(k);
+  if(CK.eq){if(isOp||k==='%'){CK.eq=false}else{CK.e='';CK.eq=false}e=CK.e;last=e.slice(-1)}
+  if(isOp){if(!e){if(k==='-')CK.e='-';ckUi();return}
+    if(/[+\-*\/]$/.test(e)){if(e.length===1&&e==='-'){return}CK.e=e.slice(0,-1)+k}else CK.e=e+k;ckUi();return}
+  if(k==='%'){if(/[0-9]$/.test(e))CK.e=e+'%';ckUi();return}
+  if(k==='.'){var n=ckLastNum();if(n.indexOf('.')>=0)return;CK.e=e+(n===''?(last==='%'?'*0.':'0.'):'.');ckUi();return}
+  // 数字(0〜9, 00)
+  if(last==='%')e+='*';
+  var tok=(e.match(/[0-9.]*$/)||[''])[0];
+  if(k==='00'){if(tok===''||tok==='0'){k='0';if(tok==='0'){ckUi();return}}}
+  if(tok==='0'&&k!=='0'&&k!=='00')e=e.slice(0,-1);
+  if(tok==='0'&&(k==='0'||k==='00')){ckUi();return}
+  if(e.length>40)return;
+  CK.e=e+k;ckUi()}
+$('calcFab').onclick=function(){var c=$('calc');c.hidden=!c.hidden;if(!c.hidden)ckUi()};
+$('calcClose').onclick=function(){$('calc').hidden=true};
+$('calcKeys').addEventListener('click',function(e){var b=e.target.closest('.ck');if(b)ckKey(b.dataset.k)});
+$('calcCopy').onclick=function(){var b=$('calcCopy'),r=CK.eq?CK.res:ckEval(CK.e);if(r===null||typeof r==='string')return;
+  copyText(ckPlain(r)).then(function(){b.textContent='コピーしました ✓'},function(){b.textContent='コピーできませんでした'});
+  setTimeout(function(){b.textContent='結果をコピー'},1400)};
+document.addEventListener('keydown',function(e){if($('calc').hidden)return;var t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
+  var k=e.key;if(/^[0-9]$/.test(k)||k==='.'||k==='%'||k==='+'||k==='-'||k==='*'||k==='/'){e.preventDefault();ckKey(k)}
+  else if(k==='Enter'||k==='='){e.preventDefault();ckKey('=')}
+  else if(k==='Backspace'){e.preventDefault();ckKey('B')}
+  else if(k==='Escape'||k==='c'||k==='C'){if(k==='Escape')$('calc').hidden=true;else ckKey('C')}});
+(function(){var bar=$('calcBar'),box=$('calc'),dx=0,dy=0,drag=false;
+  bar.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=box.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;drag=true;
+    box.style.left=r.left+'px';box.style.top=r.top+'px';box.style.right='auto';box.style.bottom='auto';try{bar.setPointerCapture(e.pointerId)}catch(x){}});
+  bar.addEventListener('pointermove',function(e){if(!drag)return;var w=box.offsetWidth,h=box.offsetHeight;
+    box.style.left=Math.min(Math.max(0,e.clientX-dx),innerWidth-w)+'px';box.style.top=Math.min(Math.max(0,e.clientY-dy),innerHeight-h)+'px'});
+  ['pointerup','pointercancel'].forEach(function(t){bar.addEventListener(t,function(){drag=false})})})();
 
 bindOpts();renderSteps();setPhase('idle','🐾 待機中');idleView();restoreTimer();
 })();

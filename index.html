@@ -101,7 +101,9 @@ body{background-image:var(--paw);background-attachment:fixed}
 .fr select{flex:1 1 calc(40% - 6px);max-width:none}
 .fr .ex{flex:1 1 120px}
 }
-.tabs button{padding:10px 2px;font-size:13px}
+.tabs{gap:6px}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 0;font-size:11px;line-height:1.2;white-space:nowrap;min-width:0}
+.tabs .ti{font-size:18px;line-height:1}
 .tail{transform-origin:176px 170px;animation:wag .5s ease-in-out infinite}
 .bnc{animation:bnc 1s ease-in-out infinite}
 @keyframes wag{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(14deg)}}
@@ -211,6 +213,15 @@ textarea#lkIn{width:100%;font:inherit;font-size:16px;padding:10px;border:1px sol
 .ck.fn{color:#dc2626}
 .ck.eq{background:var(--study);color:#fff;border-color:var(--study)}
 .ck:active{filter:brightness(.92)}
+.jw{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;margin:6px 0}
+.jw input{width:120px;font:inherit;font-size:20px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);text-align:right}
+.sr .sdd{flex:1 1 140px}.sr .sdt{flex:1 1 200px;display:flex;align-items:center;gap:6px;font-size:14px}.sr .sdt input{width:auto;flex:1 1 90px;text-align:center}
+.sideinc{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-radius:10px;background:var(--bg);border-left:4px solid #0ea5e9;margin-bottom:10px;cursor:pointer;font-size:14px}
+.sideinc[hidden]{display:none}
+.sr.draft{border-left-style:dashed;border-left-color:#f97316}
+.sr .okb{flex:0 0 auto;padding:6px 18px;font-size:15px;background:var(--study);color:#fff}
+.sr .okb:disabled{opacity:.35}
+.sr .okb[hidden]{display:none}
 #toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-200%);background:var(--text);color:var(--bg);padding:14px 20px;border-radius:12px;font-weight:600;transition:transform .3s;z-index:10;max-width:90%;text-align:center}
 #toast.show{transform:translate(-50%,0)}
 </style>
@@ -218,7 +229,7 @@ textarea#lkIn{width:100%;font:inherit;font-size:16px;padding:10px;border:1px sol
 <body>
 <div class="wrap">
   <div class="hd">勉強タイマー</div>
-  <div class="tabs"><button id="tT" class="on">⏱ タイマー</button><button id="tR">📅 記録</button><button id="tF">💰 家計</button><button id="tP">🐕 ペット</button></div>
+  <div class="tabs"><button id="tT" class="on"><span class="ti">⏱</span>タイマー</button><button id="tR"><span class="ti">📅</span>記録</button><button id="tF"><span class="ti">💰</span>家計</button><button id="tJ"><span class="ti">💴</span>副業</button><button id="tP"><span class="ti">🐕</span>ペット</button></div>
 
   <div id="pT">
     <div class="card">
@@ -253,7 +264,7 @@ textarea#lkIn{width:100%;font:inherit;font-size:16px;padding:10px;border:1px sol
     <div class="card">
       <div class="mh"><button class="sec" id="pm">◀</button><span id="mt"></span><button class="sec" id="nm">▶</button></div>
       <div class="cal" id="cal"></div>
-      <div class="info" id="mtot"></div><div class="info" id="mfin"></div><div class="info" id="mjob"></div><div class="info" id="meat"></div>
+      <div class="info" id="mtot"></div><div class="info" id="mfin"></div><div class="info" id="mjob"></div><div class="info" id="mside"></div><div class="info" id="meat"></div>
     </div>
     <div class="card" id="evCard"><h2>📌 これからの予定</h2>
       <div id="evFilter" style="margin-bottom:4px"></div>
@@ -261,7 +272,7 @@ textarea#lkIn{width:100%;font:inherit;font-size:16px;padding:10px;border:1px sol
       <label class="chk"><input type="checkbox" id="evPast">過去の予定も表示</label>
       <button class="sec sm" id="evAdd2" style="width:100%"></button>
     </div>
-    <div class="card"><h2 id="dt"></h2><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div id="dd" style="font-size:22px;font-weight:700"></div><label class="eat-lb" id="eatLb"><input type="checkbox" id="eatChk">🍽 外食</label></div><div id="dw" class="info" style="text-align:left"></div><div id="dj" class="info" style="text-align:left"></div>
+    <div class="card"><h2 id="dt"></h2><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div id="dd" style="font-size:22px;font-weight:700"></div><label class="eat-lb" id="eatLb"><input type="checkbox" id="eatChk">🍽 外食</label></div><div id="dw" class="info" style="text-align:left"></div><div id="dj" class="info" style="text-align:left"></div><div id="ds" class="info" style="text-align:left"></div>
       <div id="evBox" style="margin-top:12px"><h2 style="font-size:14px">📌 この日の予定</h2><div id="evList"></div><button class="sec sm" id="evAdd" style="width:100%">＋ 予定を追加</button></div><textarea id="memo" rows="4" placeholder="この日のメモ(勉強内容・振り返りなど。画像も貼り付けできます)"></textarea>
       <div class="btns" style="margin-top:8px"><button class="sec sm" id="imgBtn">🖼 画像を選択</button></div>
       <input type="file" id="imgFile" accept="image/*" multiple hidden>
@@ -299,7 +310,7 @@ textarea#lkIn{width:100%;font:inherit;font-size:16px;padding:10px;border:1px sol
       <div class="info" style="text-align:left;line-height:1.5;margin-bottom:8px">各グループの右の、目のマークをタップすると、そのグループを一時的に非表示にして(斜線つきの目になります)、上の支出・収支の合計から引きます(給与が入る口座の引き落としを除きたいときなど)。入金額は、1,000円単位に切り上げて表示します(元の金額は、取り消し線つき)。</div>
       <div id="grpSum"></div>
       <button class="sec sm" id="shOpen" style="width:100%;margin-top:6px">📸 共有用の画面(選んだ項目だけ表示)</button></div>
-    <div class="card"><h2>💴 収入(お小遣い・支援・給料など)</h2><div id="fin_in_l"></div><button class="sec sm" style="width:100%" data-add="in">＋ 収入を追加</button></div>
+    <div class="card"><h2>💴 収入(お小遣い・支援・給料など)</h2><div id="sideInc" class="sideinc" hidden></div><div id="fin_in_l"></div><button class="sec sm" style="width:100%" data-add="in">＋ 収入を追加</button></div>
     <div class="card"><h2>💼 バイト代(日ごと)</h2><div id="job_l"></div><button class="sec sm" style="width:100%" id="jobAdd">＋ バイト代を追加</button>
       <div class="info" id="jobTot" style="text-align:left"></div>
       <div class="info" style="text-align:left">日付ごとに入力します。金額は、計算式も使えます(例: 1100*5.5)。合計は、上の「収入」に入ります。日付を変えたときは、入力が終わって、他の場所をタップすると、日付順に並び替わります。</div></div>
@@ -361,6 +372,16 @@ textarea#lkIn{width:100%;font:inherit;font-size:16px;padding:10px;border:1px sol
     </div>
     <div class="card"><div class="info" style="text-align:left;line-height:1.7">【わんこのランク(すべて直近24時間の記録)】<br>🐶 元気: 勉強+筋トレ10分 または 英単語クイズ10問以上正解<br>👑 王様: 勉強+筋トレ20分、または 10分+英単語クイズ10問以上正解<br>※休憩の時間は数えません。</div></div>
     <div id="adm" style="width:56px;height:56px;margin:0 6px 12px auto;background:var(--pawbig) center/38px no-repeat;transform:rotate(22deg)"></div>
+  </div>
+  <div id="pJ" hidden>
+    <div class="card">
+      <div class="mh"><button class="sec" id="jpm">◀</button><span id="jmt"></span><button class="sec" id="jnm">▶</button></div>
+      <label class="jw">時給 <input type="number" id="jWage" inputmode="numeric" min="0" step="10" placeholder="例: 1200"> 円</label>
+      <div class="info" style="text-align:left;margin:4px 0 10px">変更すると、この月から先の月に反映されます(前の月は変わりません)。</div>
+      <div class="sum"><div><small>働いた日数</small><b id="sj_days"></b></div><div><small>合計時間</small><b id="sj_time"></b></div><div><small>合計金額</small><b id="sj_pay"></b></div></div>
+    </div>
+    <div class="card"><h2>🗓 働いた日(1日ごとの時間)</h2><div id="sd_l"></div><button class="sec sm" style="width:100%" id="sdAdd">＋ 日を追加</button>
+      <div class="info" style="text-align:left">「日を追加」を押すと、空の行が増えます。日付と、開始・終了の時刻を入れて、「OK」を押すと、日付順に並んで、合計に入ります(OKを押すまでは、並び替えも、合計への反映もされません)。働いた時間と日給は、自動で出ます(日給 = 時給 × 働いた時間。1円単位に四捨五入)。終了が開始より前のときは、日をまたぐ勤務として計算します。この月の副業の合計は、家計の「収入」に自動で入ります。</div></div>
   </div>
 </div>
 <div id="shView" hidden>
@@ -515,17 +536,19 @@ function renderCal(){
   for(var d=1;d<=days;d++){var k=vy+'-'+String(vm+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),s=rec[k]||0;tot+=s;
     var a=s>0?Math.min(70,15+s/3600*20):0;
     h+='<div class="d'+(k===td?' today':'')+(k===sel?' sel':'')+(eat[k]?' eat':'')+'" data-k="'+k+'" style="--sa:'+a+'%"><b>'+d+'<span class="mk">'+mkStr(k)+'</span></b>'+(s>0?shortD(s)+'<br>'+'🐾'.repeat(Math.min(3,Math.ceil(s/3600))):'')+'</div>'}
-  $('cal').innerHTML=h;$('mtot').textContent='今月の勉強合計: '+longD(tot);var ft=finTotals(mk(vy,vm));$('mfin').textContent=((fin[mk(vy,vm)]||[]).length||jobsOf(mk(vy,vm)).length)?'💰 収入 '+yen(ft.i)+' / 支出 '+yen(ft.o)+' / 収支 '+yen(ft.i-ft.o):'';showDay();updMeat();updMjob();evRenderDigest();
+  $('cal').innerHTML=h;$('mtot').textContent='今月の勉強合計: '+longD(tot);var ft=finTotals(mk(vy,vm));$('mfin').textContent=((fin[mk(vy,vm)]||[]).length||jobsOf(mk(vy,vm)).length||sdOf(mk(vy,vm)).length)?'💰 収入 '+yen(ft.i)+' / 支出 '+yen(ft.o)+' / 収支 '+yen(ft.i-ft.o):'';showDay();updMeat();updMjob();updMside();evRenderDigest();
 }
 function showDay(){var p=sel.split('-');$('dt').textContent=(+p[1])+'月'+(+p[2])+'日の学習時間';$('dd').textContent=(rec[sel]||0)>0?longD(rec[sel]):'記録なし';var w=rec['w:'+sel]||0;$('dw').textContent=w>0?'💪 筋トレ: '+longD(w):'';$('memo').value=memo[sel]||'';lkRender();eatUi();imgRender();evRenderDay();
   var js=jobs.filter(function(j){return j.d===sel&&j.a>0}),jsum=0,jn=[];js.forEach(function(j){jsum+=j.a;if(j.n)jn.push(j.n)});
-  $('dj').textContent=js.length?'💼 バイト: '+yen(jsum)+(jn.length?'('+jn.join('、')+')':''):''}
+  $('dj').textContent=js.length?'💼 バイト: '+yen(jsum)+(jn.length?'('+jn.join('、')+')':''):'';
+  var sx=side.days.filter(function(x){return x.ok!==false&&x.d===sel&&sdMins(x)>0});
+  $('ds').textContent=sx.length?'💴 副業: '+sx.map(function(x){return (x.s&&x.e?x.s+'〜'+x.e+' ':'')+sdHM(sdMins(x))+' '+yen(sdPay(x,sel.slice(0,7)))}).join('、'):''}
 $('cal').onclick=function(e){var el=e.target.closest('.d');if(el&&el.dataset.k){sel=el.dataset.k;renderCal()}};
 $('pm').onclick=function(){vm--;if(vm<0){vm=11;vy--}renderCal()};
 $('nm').onclick=function(){vm++;if(vm>11){vm=0;vy++}renderCal()};
-function tab(n){['T','R','F','P'].forEach(function(k){$('p'+k).hidden=k!==n;$('t'+k).className=k===n?'on':''});
-  if(n==='R'){saveRec();renderCal()}if(n==='F')renderFin();if(n==='P')renderPet();rLockUpd();calcShow(n==='F')}
-$('tT').onclick=function(){tab('T')};$('tR').onclick=function(){tab('R')};$('tF').onclick=function(){tab('F')};$('tP').onclick=function(){tab('P')};
+function tab(n){['T','R','F','P','J'].forEach(function(k){$('p'+k).hidden=k!==n;$('t'+k).className=k===n?'on':''});
+  if(n==='R'){saveRec();renderCal()}if(n==='F')renderFin();if(n==='P')renderPet();if(n==='J')renderSide();rLockUpd();calcShow(n==='F')}
+$('tT').onclick=function(){tab('T')};$('tR').onclick=function(){tab('R')};$('tF').onclick=function(){tab('F')};$('tP').onclick=function(){tab('P')};$('tJ').onclick=function(){tab('J')};
 window.addEventListener('pagehide',function(){saveRec()});
 
 /* ---------- メモ ---------- */
@@ -555,7 +578,7 @@ function calc(e){
   if(!e)return 0;
   if(!/^[0-9+\-*\/().]+$/.test(e)||/\/\/|\/\*|\*\//.test(e))return NaN;
   try{var r=Function('"use strict";return ('+e+')')();return isFinite(r)?Math.round(r):NaN}catch(x){return NaN}}
-function finTotals(key){var i=0,o=0;(fin[key]||[]).forEach(function(x){if(x.k==='in')i+=x.a||0;else o+=x.a||0});i+=jobSum(key);return{i:i,o:o}}
+function finTotals(key){var i=0,o=0;(fin[key]||[]).forEach(function(x){if(x.k==='in')i+=x.a||0;else o+=x.a||0});i+=jobSum(key)+sdMonthPay(key);return{i:i,o:o}}
 function resText(x){var a=calc(x.e);return isNaN(a)?'⚠ 式が読み取れません':'= '+yen(a)}
 function rowHtml(x,i){var gc=x.k==='out'?gcol(x.g):'';return '<div class="fr '+x.k+'" data-i="'+i+'"'+(gc?' style="border-left-color:'+gc+'"':'')+'><input type="text" class="nm" list="fnames" placeholder="項目名(例: 家族カード)" value="'+esc(x.n)+'">'+
   (x.k==='out'?'<select class="gsel"><option value="">グループなし</option>'+groups.map(function(g){return '<option value="'+g.id+'"'+(x.g===g.id?' selected':'')+'>'+esc(g.n||'(名前なし)')+'</option>'}).join('')+'</select>':'')+
@@ -794,7 +817,7 @@ $('lkList').addEventListener('click',function(e){var row=e.target.closest('.lk')
 
 /* ---------- 印(カレンダー)と画像 ---------- */
 var imgc=load('st_imgcnt_v1')||{},idb=null,imgUrls=[],imgCur=0;
-function mkStr(k){return (evOn(k)?'📌':'')+(memo[k]?'📝':'')+(links[k]&&links[k].length?'🔗':'')+(jobOn(k)?'💼':'')+(imgc[k]?'🖼':'')}
+function mkStr(k){return (evOn(k)?'📌':'')+(memo[k]?'📝':'')+(links[k]&&links[k].length?'🔗':'')+(jobOn(k)?'💼':'')+(sdOn(k)?'💴':'')+(imgc[k]?'🖼':'')}
 function mkUpd(k){var d=document.querySelector('#cal .d[data-k="'+k+'"]');if(!d)return;d.classList.toggle('eat',!!eat[k]);var c=d.querySelector('.mk');if(c)c.textContent=mkStr(k)}
 function idbOpen(){return new Promise(function(res,rej){if(idb)return res(idb);var r=indexedDB.open('studytimer',1);
   r.onupgradeneeded=function(){r.result.createObjectStore('imgs',{keyPath:'id',autoIncrement:true}).createIndex('day','day')};
@@ -1010,12 +1033,16 @@ function jobsOf(key){return jobs.filter(function(j){return j.d&&j.d.slice(0,7)==
 function jobSum(key){var s=0;jobsOf(key).forEach(function(j){s+=j.a||0});return s}
 function jobDays(key){var m={};jobsOf(key).forEach(function(j){if(j.a>0)m[j.d]=1});return Object.keys(m).length}
 function jobOn(k){return jobs.some(function(j){return j.d===k&&j.a>0})}
+function updMside(){var key=mk(vy,vm),n=sdDays(key),mm=0;sdOf(key).forEach(function(x){mm+=sdMins(x)});$('mside').textContent=n?'💴 今月の副業: '+n+'日 / '+sdHM(mm)+' / '+yen(sdMonthPay(key)):''}
 function updMjob(){var key=mk(vy,vm),n=jobDays(key);$('mjob').textContent=n?'💼 今月のバイト: '+n+'日 / '+yen(jobSum(key)):''}
 function jobRow(j){return '<div class="jr" data-id="'+j.t+'"><input type="date" class="jd" value="'+esc(j.d)+'"><input type="text" class="je" placeholder="金額 例: 1100*5.5" value="'+esc(j.e)+'"><button class="x" data-jdel="1">✕</button>'+
   '<input type="text" class="jn" placeholder="メモ(勤務先など)" value="'+esc(j.n)+'"><div class="res">'+resText(j)+'</div></div>'}
 function jobTotUi(){var key=mk(vy,vm),l=jobsOf(key),sum=jobSum(key);
   var days=jobDays(key);$('jobTot').textContent=l.length?'今月のバイト: '+days+'日 / 合計 '+yen(sum):'';
-  $('jobSum').textContent=l.length?'(収入のうち、バイト代 '+yen(sum)+'・'+days+'日)':''}
+  var parts=[],sdl=sdOf(key),sp=sdMonthPay(key),sdd=sdDays(key);
+  if(l.length)parts.push('バイト代 '+yen(sum)+'・'+days+'日');if(sdl.length)parts.push('副業 '+yen(sp)+'・'+sdd+'日');
+  $('jobSum').textContent=parts.length?'(収入のうち、'+parts.join(' / ')+')':'';
+  var si=$('sideInc');si.hidden=!sdl.length;if(sdl.length)si.innerHTML='<span>💴 副業(副業タブから自動)<small style="color:var(--sub)"> '+sdd+'日</small></span><b>'+yen(sp)+'</b>'}
 function renderJobs(){var l=jobsOf(mk(vy,vm));$('job_l').innerHTML=l.length?l.map(jobRow).join(''):'<div class="info" style="text-align:left">まだありません</div>';jobTotUi()}
 function jobById(row){var id=row.dataset.id;for(var i=0;i<jobs.length;i++)if(String(jobs[i].t)===id)return jobs[i];return null}
 $('jobAdd').onclick=function(){var key=mk(vy,vm),today=dayKey(),d=today.slice(0,7)===key?today:key+'-01',t=Date.now()+Math.random();
@@ -1069,6 +1096,7 @@ var grpOff=load('st_grpoff_v1')||[];
 function finTotalsView(key){var t=finTotals(key),h=0;
   (fin[key]||[]).forEach(function(x){if(x.k==='out'){var g=gfind(x.g)?x.g:'';if(grpOff.indexOf(g)>=0)h+=x.a||0}});
   return{i:t.i,o:t.o-h}}
+$('sideInc').addEventListener('click',function(){tab('J')});
 $('grpSum').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
   if(b.dataset.eyeall){grpOff=[];save('st_grpoff_v1',grpOff);finSum();return}
   if(!b.dataset.eye)return;var box=b.closest('.gs'),id=box.dataset.gid,i=grpOff.indexOf(id);
@@ -1165,6 +1193,50 @@ document.addEventListener('keydown',function(e){if($('calc').hidden)return;var t
   bar.addEventListener('pointermove',function(e){if(!drag)return;var w=box.offsetWidth,h=box.offsetHeight;
     box.style.left=Math.min(Math.max(0,e.clientX-dx),innerWidth-w)+'px';box.style.top=Math.min(Math.max(0,e.clientY-dy),innerHeight-h)+'px'});
   ['pointerup','pointercancel'].forEach(function(t){bar.addEventListener(t,function(){drag=false})})})();
+
+/* ---------- 副業(時給と、1日ごとの働いた時間) ---------- */
+var side=load('st_side_v1')||{wage:{},days:[],last:{s:'',e:''}},sdDirty=false;
+if(!side.last)side.last={s:'',e:''};
+function sdSave(){save('st_side_v1',side)}
+function sdWage(key){if(side.wage[key]!=null)return side.wage[key];var ks=Object.keys(side.wage).filter(function(k){return k<key}).sort();return ks.length?side.wage[ks[ks.length-1]]:0}
+function sdT(t){var a=(t||'').split(':');return a.length>=2?(+a[0])*60+(+a[1]):NaN}
+function sdCross(x){return !!(x.s&&x.e&&sdT(x.e)<sdT(x.s))}
+function sdMins(x){if(x.s&&x.e){var d=sdT(x.e)-sdT(x.s);if(d<0)d+=1440;return isNaN(d)?0:d}return (+x.h||0)*60+(+x.m||0)}
+function sdMonthPay(key){var s=0;sdOf(key).forEach(function(x){s+=sdPay(x,key)});return s}
+function sdDays(key){var m={};sdOf(key).forEach(function(x){if(sdMins(x)>0)m[x.d]=1});return Object.keys(m).length}
+function sdOn(k){return side.days.some(function(x){return x.ok!==false&&x.d===k&&sdMins(x)>0})}
+function sdReady(x){return !!(x.d&&x.s&&x.e&&sdMins(x)>0)}
+function sdResText(x,key){var mm=sdMins(x),pend=x.ok===false;
+  if(pend&&!x.d)return '日付と、開始・終了の時刻を入れて、OKを押してください';
+  if(mm<=0)return pend?'開始と終了の時刻を入れて、OKを押してください':'開始と終了の時刻を入れてください';
+  var rk=x.d?x.d.slice(0,7):key;return '働いた時間 '+sdHM(mm)+(sdCross(x)?'(日をまたぐ)':'')+' / 日給 '+yen(sdPay(x,rk))+(pend?'(OKを押すと反映)':'')}
+function sdPay(x,key){return Math.round(sdWage(key)*sdMins(x)/60)}
+function sdOf(key){return side.days.filter(function(x){return x.ok!==false&&x.d&&x.d.slice(0,7)===key}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.id-b.id})}
+function sdById(id){for(var i=0;i<side.days.length;i++)if(String(side.days[i].id)===String(id))return side.days[i];return null}
+function sdHM(min){var h=Math.floor(min/60),m=min%60;return h+'時間'+(m?m+'分':'')}
+function sdRow(x,key){var pend=x.ok===false;return '<div class="jr sr'+(pend?' draft':'')+'" data-id="'+x.id+'"><input type="date" class="sdd" value="'+esc(x.d||'')+'"><div class="sdt"><input type="time" class="sds" value="'+esc(x.s||'')+'" aria-label="開始">〜<input type="time" class="sde" value="'+esc(x.e||'')+'" aria-label="終了"></div><button class="okb" data-sdok="1"'+(pend&&sdReady(x)?'':' disabled')+(pend?'':' hidden')+'>OK</button><button class="x" data-sddel="1">✕</button><div class="res">'+sdResText(x,key)+'</div></div>'}
+function sdRowUi(row,x,key){row.querySelector('.res').textContent=sdResText(x,key);var ok=row.querySelector('.okb'),pend=x.ok===false;ok.hidden=!pend;ok.disabled=!(pend&&sdReady(x));row.classList.toggle('draft',pend)}
+function sdSum(){var key=mk(vy,vm),l=sdOf(key),mins=0,pay=0,days={};
+  l.forEach(function(x){var mm=sdMins(x);if(mm>0)days[x.d]=1;mins+=mm;pay+=sdPay(x,key)});
+  $('sj_days').textContent=Object.keys(days).length+'日';$('sj_time').textContent=sdHM(mins);$('sj_pay').textContent=yen(pay)}
+function sdRefresh(){var key=mk(vy,vm);[].forEach.call(document.querySelectorAll('#sd_l .sr'),function(row){var x=sdById(row.dataset.id);if(x)sdRowUi(row,x,key)});sdSum();jobTotUi()}
+function renderSide(){var key=mk(vy,vm),l=sdOf(key).concat(side.days.filter(function(x){return x.ok===false&&(x.mk||key)===key}));$('jmt').textContent=vy+'年'+(vm+1)+'月';$('jWage').value=sdWage(key)||'';
+  $('sd_l').innerHTML=l.length?l.map(function(x){return sdRow(x,key)}).join(''):'<div class="info" style="text-align:left">まだありません。「＋ 日を追加」を押してください</div>';sdSum()}
+$('jWage').addEventListener('input',function(){side.wage[mk(vy,vm)]=Math.max(0,+this.value||0);sdSave();sdRefresh()});
+$('jpm').onclick=function(){vm--;if(vm<0){vm=11;vy--}renderSide()};
+$('jnm').onclick=function(){vm++;if(vm>11){vm=0;vy++}renderSide()};
+$('sdAdd').onclick=function(){var key=mk(vy,vm),id=Date.now()+Math.random();
+  side.days.push({id:id,d:'',s:'',e:'',ok:false,mk:key});sdSave();renderSide();
+  var r=document.querySelector('#sd_l .sr[data-id="'+id+'"] .sdd');if(r)r.focus()};
+$('sd_l').addEventListener('input',function(e){var row=e.target.closest('.sr');if(!row)return;var x=sdById(row.dataset.id);if(!x)return;var c=e.target.classList;
+  if(c.contains('sds')){x.s=e.target.value;delete x.h;delete x.m}
+  else if(c.contains('sde')){x.e=e.target.value;delete x.h;delete x.m}
+  else if(c.contains('sdd')){if(x.ok!==false){x.mk=(x.d||mk(vy,vm)).slice(0,7);x.ok=false}x.d=e.target.value}
+  sdSave();sdRefresh()});
+$('sd_l').addEventListener('click',function(e){var row=e.target.closest('.sr');if(!row)return;var x=sdById(row.dataset.id);if(!x)return;
+  if(e.target.dataset.sddel){side.days.splice(side.days.indexOf(x),1);sdSave();renderSide();return}
+  if(e.target.dataset.sdok&&x.ok===false&&sdReady(x)){x.ok=true;delete x.mk;sdSave();var p=x.d.split('-');vy=+p[0];vm=+p[1]-1;renderSide();
+    var r2=document.querySelector('#sd_l .sr[data-id="'+x.id+'"]');if(r2){try{r2.scrollIntoView({block:'center'})}catch(er){}}}});
 
 bindOpts();renderSteps();setPhase('idle','🐾 待機中');idleView();restoreTimer();
 })();

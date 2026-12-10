@@ -218,10 +218,10 @@ textarea#lkIn{width:100%;font:inherit;font-size:16px;padding:10px;border:1px sol
 .sr .sdd{flex:1 1 140px}.sr .sdt{flex:1 1 200px;display:flex;align-items:center;gap:6px;font-size:14px}.sr .sdt input{width:auto;flex:1 1 90px;text-align:center}
 .sideinc{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-radius:10px;background:var(--bg);border-left:4px solid #0ea5e9;margin-bottom:10px;cursor:pointer;font-size:14px}
 .sideinc[hidden]{display:none}
-.sr.draft{border-left-style:dashed;border-left-color:#f97316}
-.sr .okb{flex:0 0 auto;padding:6px 18px;font-size:15px;background:var(--study);color:#fff}
-.sr .okb:disabled{opacity:.35}
-.sr .okb[hidden]{display:none}
+.jr.draft{border-left-style:dashed;border-left-color:#f97316}
+.jr .okb{flex:0 0 auto;padding:6px 18px;font-size:15px;background:var(--study);color:#fff}
+.jr .okb:disabled{opacity:.35}
+.jr .okb[hidden]{display:none}
 #toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-200%);background:var(--text);color:var(--bg);padding:14px 20px;border-radius:12px;font-weight:600;transition:transform .3s;z-index:10;max-width:90%;text-align:center}
 #toast.show{transform:translate(-50%,0)}
 </style>
@@ -313,7 +313,7 @@ textarea#lkIn{width:100%;font:inherit;font-size:16px;padding:10px;border:1px sol
     <div class="card"><h2>💴 収入(お小遣い・支援・給料など)</h2><div id="sideInc" class="sideinc" hidden></div><div id="fin_in_l"></div><button class="sec sm" style="width:100%" data-add="in">＋ 収入を追加</button></div>
     <div class="card"><h2>💼 バイト代(日ごと)</h2><div id="job_l"></div><button class="sec sm" style="width:100%" id="jobAdd">＋ バイト代を追加</button>
       <div class="info" id="jobTot" style="text-align:left"></div>
-      <div class="info" style="text-align:left">日付ごとに入力します。金額は、計算式も使えます(例: 1100*5.5)。合計は、上の「収入」に入ります。日付を変えたときは、入力が終わって、他の場所をタップすると、日付順に並び替わります。</div></div>
+      <div class="info" style="text-align:left">「バイト代を追加」を押すと、日付も金額も空の行が増えます。日付と金額を入れて「OK」を押すと、日付順に並んで、合計(上の「収入」)に入ります(OKを押すまでは、並び替えも、合計への反映もされません)。金額は、計算式も使えます(例: 1100*5.5)。</div></div>
     <div class="card"><h2>💳 支出(カード・現金・固定費など)</h2><div id="fin_out_l"></div><button class="sec sm" style="width:100%" data-add="out">＋ 支出を追加</button></div>
     <div class="card"><h2>🎨 グループの設定</h2><div id="grpList"></div><button class="sec sm" style="width:100%" data-gadd="1">＋ グループを追加</button>
       <div class="info">色の丸をタップすると色が変わります。名前は銀行名などに自由に変えられます。</div></div>
@@ -539,7 +539,7 @@ function renderCal(){
   $('cal').innerHTML=h;$('mtot').textContent='今月の勉強合計: '+longD(tot);var ft=finTotals(mk(vy,vm));$('mfin').textContent=((fin[mk(vy,vm)]||[]).length||jobsOf(mk(vy,vm)).length||sdOf(mk(vy,vm)).length)?'💰 収入 '+yen(ft.i)+' / 支出 '+yen(ft.o)+' / 収支 '+yen(ft.i-ft.o):'';showDay();updMeat();updMjob();updMside();evRenderDigest();
 }
 function showDay(){var p=sel.split('-');$('dt').textContent=(+p[1])+'月'+(+p[2])+'日の学習時間';$('dd').textContent=(rec[sel]||0)>0?longD(rec[sel]):'記録なし';var w=rec['w:'+sel]||0;$('dw').textContent=w>0?'💪 筋トレ: '+longD(w):'';$('memo').value=memo[sel]||'';lkRender();eatUi();imgRender();evRenderDay();
-  var js=jobs.filter(function(j){return j.d===sel&&j.a>0}),jsum=0,jn=[];js.forEach(function(j){jsum+=j.a;if(j.n)jn.push(j.n)});
+  var js=jobs.filter(function(j){return j.ok!==false&&j.d===sel&&j.a>0}),jsum=0,jn=[];js.forEach(function(j){jsum+=j.a;if(j.n)jn.push(j.n)});
   $('dj').textContent=js.length?'💼 バイト: '+yen(jsum)+(jn.length?'('+jn.join('、')+')':''):'';
   var sx=side.days.filter(function(x){return x.ok!==false&&x.d===sel&&sdMins(x)>0});
   $('ds').textContent=sx.length?'💴 副業: '+sx.map(function(x){return (x.s&&x.e?x.s+'〜'+x.e+' ':'')+sdHM(sdMins(x))+' '+yen(sdPay(x,sel.slice(0,7)))}).join('、'):''}
@@ -1027,37 +1027,39 @@ document.addEventListener('visibilitychange',function(){
   else{if(LN)nativeCancel();if(running)loop()}});
 
 /* ---------- バイト代(日ごと) ---------- */
-var jobs=load('st_job_v1')||[],jdDirty=false;
+var jobs=load('st_job_v1')||[];
 function jobSave(){save('st_job_v1',jobs)}
-function jobsOf(key){return jobs.filter(function(j){return j.d&&j.d.slice(0,7)===key}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.t-b.t})}
+function jobsOf(key){return jobs.filter(function(j){return j.ok!==false&&j.d&&j.d.slice(0,7)===key}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.t-b.t})}
 function jobSum(key){var s=0;jobsOf(key).forEach(function(j){s+=j.a||0});return s}
 function jobDays(key){var m={};jobsOf(key).forEach(function(j){if(j.a>0)m[j.d]=1});return Object.keys(m).length}
-function jobOn(k){return jobs.some(function(j){return j.d===k&&j.a>0})}
+function jobOn(k){return jobs.some(function(j){return j.ok!==false&&j.d===k&&j.a>0})}
 function updMside(){var key=mk(vy,vm),n=sdDays(key),mm=0;sdOf(key).forEach(function(x){mm+=sdMins(x)});$('mside').textContent=n?'💴 今月の副業: '+n+'日 / '+sdHM(mm)+' / '+yen(sdMonthPay(key)):''}
 function updMjob(){var key=mk(vy,vm),n=jobDays(key);$('mjob').textContent=n?'💼 今月のバイト: '+n+'日 / '+yen(jobSum(key)):''}
-function jobRow(j){return '<div class="jr" data-id="'+j.t+'"><input type="date" class="jd" value="'+esc(j.d)+'"><input type="text" class="je" placeholder="金額 例: 1100*5.5" value="'+esc(j.e)+'"><button class="x" data-jdel="1">✕</button>'+
-  '<input type="text" class="jn" placeholder="メモ(勤務先など)" value="'+esc(j.n)+'"><div class="res">'+resText(j)+'</div></div>'}
+function jobReady(j){return !!(j.d&&j.a>0)}
+function jobResText(j){if(j.ok===false){if(!j.d)return '日付と金額を入れて、OKを押してください';if(!(j.a>0))return '金額を入れて、OKを押してください';return resText(j)+'(OKを押すと反映)'}return resText(j)}
+function jobRow(j){var pend=j.ok===false;return '<div class="jr'+(pend?' draft':'')+'" data-id="'+j.t+'"><input type="date" class="jd" value="'+esc(j.d||'')+'"><input type="text" class="je" placeholder="金額 例: 1100*5.5" value="'+esc(j.e)+'"><button class="okb" data-jok="1"'+(pend&&jobReady(j)?'':' disabled')+(pend?'':' hidden')+'>OK</button><button class="x" data-jdel="1">✕</button>'+
+  '<input type="text" class="jn" placeholder="メモ(勤務先など)" value="'+esc(j.n)+'"><div class="res">'+jobResText(j)+'</div></div>'}
+function jobRowUi(row,j){row.querySelector('.res').textContent=jobResText(j);var ok=row.querySelector('.okb'),pend=j.ok===false;ok.hidden=!pend;ok.disabled=!(pend&&jobReady(j));row.classList.toggle('draft',pend)}
 function jobTotUi(){var key=mk(vy,vm),l=jobsOf(key),sum=jobSum(key);
   var days=jobDays(key);$('jobTot').textContent=l.length?'今月のバイト: '+days+'日 / 合計 '+yen(sum):'';
   var parts=[],sdl=sdOf(key),sp=sdMonthPay(key),sdd=sdDays(key);
   if(l.length)parts.push('バイト代 '+yen(sum)+'・'+days+'日');if(sdl.length)parts.push('副業 '+yen(sp)+'・'+sdd+'日');
   $('jobSum').textContent=parts.length?'(収入のうち、'+parts.join(' / ')+')':'';
   var si=$('sideInc');si.hidden=!sdl.length;if(sdl.length)si.innerHTML='<span>💴 副業(副業タブから自動)<small style="color:var(--sub)"> '+sdd+'日</small></span><b>'+yen(sp)+'</b>'}
-function renderJobs(){var l=jobsOf(mk(vy,vm));$('job_l').innerHTML=l.length?l.map(jobRow).join(''):'<div class="info" style="text-align:left">まだありません</div>';jobTotUi()}
+function renderJobs(){var key=mk(vy,vm),l=jobsOf(key).concat(jobs.filter(function(j){return j.ok===false&&(j.mk||key)===key}));$('job_l').innerHTML=l.length?l.map(jobRow).join(''):'<div class="info" style="text-align:left">まだありません</div>';jobTotUi()}
 function jobById(row){var id=row.dataset.id;for(var i=0;i<jobs.length;i++)if(String(jobs[i].t)===id)return jobs[i];return null}
-$('jobAdd').onclick=function(){var key=mk(vy,vm),today=dayKey(),d=today.slice(0,7)===key?today:key+'-01',t=Date.now()+Math.random();
-  jobs.push({t:t,d:d,e:'',a:0,n:''});jobSave();renderFin();
-  var r=document.querySelector('#job_l .jr[data-id="'+t+'"] .je');if(r)r.focus()};
-$('job_l').addEventListener('input',function(e){var row=e.target.closest('.jr');if(!row)return;var j=jobById(row);if(!j)return;
-  if(e.target.classList.contains('je')){j.e=e.target.value;j.a=calc(j.e)||0;row.querySelector('.res').textContent=resText(j);finSum()}
-  else if(e.target.classList.contains('jn'))j.n=e.target.value;
-  else if(e.target.classList.contains('jd')&&e.target.value){j.d=e.target.value;jdDirty=true;finSum()}
-  jobSave()});
-$('job_l').addEventListener('focusout',function(e){if(!jdDirty)return;
-  setTimeout(function(){if(!jdDirty)return;var a=document.activeElement;if(a&&$('job_l').contains(a)&&a.tagName==='INPUT')return;jdDirty=false;renderFin()},250)});
-$('job_l').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList.contains('jd'))e.target.blur()});
-$('job_l').addEventListener('click',function(e){var row=e.target.closest('.jr');if(!row||!e.target.dataset.jdel)return;var j=jobById(row);if(!j)return;
-  jobs.splice(jobs.indexOf(j),1);jobSave();renderFin()});
+$('jobAdd').onclick=function(){var key=mk(vy,vm),t=Date.now()+Math.random();
+  jobs.push({t:t,d:'',e:'',a:0,n:'',ok:false,mk:key});jobSave();renderFin();
+  var r=document.querySelector('#job_l .jr[data-id="'+t+'"] .jd');if(r)r.focus()};
+$('job_l').addEventListener('input',function(e){var row=e.target.closest('.jr');if(!row)return;var j=jobById(row);if(!j)return;var c=e.target.classList;
+  if(c.contains('je')){j.e=e.target.value;j.a=calc(j.e)||0}
+  else if(c.contains('jn'))j.n=e.target.value;
+  else if(c.contains('jd')){if(j.ok!==false){j.mk=(j.d||mk(vy,vm)).slice(0,7);j.ok=false}j.d=e.target.value}
+  jobSave();jobRowUi(row,j);finSum()});
+$('job_l').addEventListener('click',function(e){var row=e.target.closest('.jr');if(!row)return;var j=jobById(row);if(!j)return;
+  if(e.target.dataset.jdel){jobs.splice(jobs.indexOf(j),1);jobSave();renderFin();return}
+  if(e.target.dataset.jok&&j.ok===false&&jobReady(j)){j.ok=true;delete j.mk;jobSave();var p=j.d.split('-');vy=+p[0];vm=+p[1]-1;renderFin();
+    var r2=document.querySelector('#job_l .jr[data-id="'+j.t+'"]');if(r2){try{r2.scrollIntoView({block:'center'})}catch(er){}}}});
 
 /* ---------- 共有用の画面(入金額) ---------- */
 var shMode='edit',shHideItems={},shHidden=[];

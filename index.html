@@ -222,6 +222,13 @@ textarea#lkIn{width:100%;font:inherit;font-size:16px;padding:10px;border:1px sol
 .jr .okb{flex:0 0 auto;padding:6px 18px;font-size:15px;background:var(--study);color:#fff}
 .jr .okb:disabled{opacity:.35}
 .jr .okb[hidden]{display:none}
+.fr .ol{flex:1 1 100%;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)}
+.fr .ol input{flex:1;min-width:0}
+.vh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vh h2{margin:0 0 10px}
+.eye2{flex:0 0 auto;padding:4px 8px;line-height:0;background:transparent;color:var(--text);border-radius:8px}
+.eye2 svg{display:block}
+.vnote{text-align:left;margin-top:0}
 #toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-200%);background:var(--text);color:var(--bg);padding:14px 20px;border-radius:12px;font-weight:600;transition:transform .3s;z-index:10;max-width:90%;text-align:center}
 #toast.show{transform:translate(-50%,0)}
 </style>
@@ -306,19 +313,21 @@ textarea#lkIn{width:100%;font:inherit;font-size:16px;padding:10px;border:1px sol
       <div class="info" id="jobSum"></div>
       <div class="info" id="offNote" style="color:#b45309;font-weight:700"></div>
     </div>
-    <div class="card"><h2>🏦 グループ別の入金額(支出のみ)</h2>
+    <div class="card" id="grpCard"><h2>🏦 グループ別の入金額(支出のみ)</h2>
       <div class="info" style="text-align:left;line-height:1.5;margin-bottom:8px">各グループの右の、目のマークをタップすると、そのグループを一時的に非表示にして(斜線つきの目になります)、上の支出・収支の合計から引きます(給与が入る口座の引き落としを除きたいときなど)。入金額は、1,000円単位に切り上げて表示します(元の金額は、取り消し線つき)。</div>
       <div id="grpSum"></div>
       <button class="sec sm" id="shOpen" style="width:100%;margin-top:6px">📸 共有用の画面(選んだ項目だけ表示)</button></div>
-    <div class="card"><h2>💴 収入(お小遣い・支援・給料など)</h2><div id="sideInc" class="sideinc" hidden></div><div id="fin_in_l"></div><button class="sec sm" style="width:100%" data-add="in">＋ 収入を追加</button></div>
-    <div class="card"><h2>💼 バイト代(日ごと)</h2><div id="job_l"></div><button class="sec sm" style="width:100%" id="jobAdd">＋ バイト代を追加</button>
+    <div class="card"><div class="vh"><h2>💴 収入(お小遣い・支援・給料など)</h2><button class="eye2" data-vis="in" id="visInBtn"></button></div><div class="info vnote" id="vnIn" hidden>収入は非表示中です(右上の目のマークで表示します)</div>
+      <div id="vbIn"><div id="sideInc" class="sideinc" hidden></div><div id="fin_in_l"></div><button class="sec sm" style="width:100%" data-add="in">＋ 収入を追加</button></div></div>
+    <div class="card" id="jobCard"><h2>💼 バイト代(日ごと)</h2><div id="job_l"></div><button class="sec sm" style="width:100%" id="jobAdd">＋ バイト代を追加</button>
       <div class="info" id="jobTot" style="text-align:left"></div>
       <div class="info" style="text-align:left">「バイト代を追加」を押すと、日付も金額も空の行が増えます。日付と金額を入れて「OK」を押すと、日付順に並んで、合計(上の「収入」)に入ります(OKを押すまでは、並び替えも、合計への反映もされません)。金額は、計算式も使えます(例: 1100*5.5)。</div></div>
-    <div class="card"><h2>💳 支出(カード・現金・固定費など)</h2><div id="fin_out_l"></div><button class="sec sm" style="width:100%" data-add="out">＋ 支出を追加</button></div>
+    <div class="card"><div class="vh"><h2>💳 支出(カード・現金・固定費など)</h2><button class="eye2" data-vis="out" id="visOutBtn"></button></div><div class="info vnote" id="vnOut" hidden>支出は非表示中です(右上の目のマークで表示します)</div>
+      <div id="vbOut"><div id="fin_out_l"></div><button class="sec sm" style="width:100%" data-add="out">＋ 支出を追加</button></div></div>
     <div class="card"><h2>🎨 グループの設定</h2><div id="grpList"></div><button class="sec sm" style="width:100%" data-gadd="1">＋ グループを追加</button>
       <div class="info">色の丸をタップすると色が変わります。名前は銀行名などに自由に変えられます。</div></div>
     <div class="card"><button class="sec sm" id="fcopy" style="width:100%">先月の支出項目をコピー</button>
-      <div class="info">金額欄は計算式が使えます(例: 12800/2 なら自分の分だけ)。「÷2」ボタンでも割れます。項目名は一度入力すると候補に出ます。<br>「先月の支出項目をコピー」は、収入はコピーしません。「固定費」にチェックした項目は、金額も一緒に、それ以外は項目名だけ(金額は0)コピーします。</div></div>
+      <div class="info">金額欄は計算式が使えます(例: 12800/2 なら自分の分だけ)。「÷2」ボタンでも割れます。支出には「他の人の負担額」も入力できます(立替・折半): 実質負担額 = (元の金額 − 他の人の負担額) ÷ 2 で、自動で計算します(例: 20,000円で、他の人の負担が8,000円なら 6,000円)。項目名は一度入力すると候補に出ます。<br>「先月の支出項目をコピー」は、収入はコピーしません。「固定費」にチェックした項目は、金額も一緒に、それ以外は項目名だけ(金額は0)コピーします。</div></div>
     <datalist id="fnames"></datalist>
   </div>
   <div id="pP" hidden>
@@ -579,10 +588,16 @@ function calc(e){
   if(!/^[0-9+\-*\/().]+$/.test(e)||/\/\/|\/\*|\*\//.test(e))return NaN;
   try{var r=Function('"use strict";return ('+e+')')();return isFinite(r)?Math.round(r):NaN}catch(x){return NaN}}
 function finTotals(key){var i=0,o=0;(fin[key]||[]).forEach(function(x){if(x.k==='in')i+=x.a||0;else o+=x.a||0});i+=jobSum(key)+sdMonthPay(key);return{i:i,o:o}}
-function resText(x){var a=calc(x.e);return isNaN(a)?'⚠ 式が読み取れません':'= '+yen(a)}
+function hasOther(x){return x.k==='out'&&x.o!=null&&String(x.o).trim()!==''}
+function finEff(x){var b=calc(x.e);if(!hasOther(x))return b;var o=calc(x.o);if(isNaN(b)||isNaN(o))return NaN;return Math.max(0,Math.round((b-o)/2))}
+function finSetA(x){var a=finEff(x);x.a=isNaN(a)?0:a}
+function resText(x){var b=calc(x.e);if(isNaN(b))return '⚠ 式が読み取れません';
+  if(hasOther(x)){var o=calc(x.o);if(isNaN(o))return '⚠ 他の人の負担額の式が読み取れません';var raw=(b-o)/2;
+    return '実質負担 '+yen(Math.max(0,Math.round(raw)))+'((元の金額 '+yen(b)+' − 他の人の負担 '+yen(o)+') ÷ 2)'+(raw<0?' ⚠ 他の人の負担が元の金額より大きいため、0円です':'')}
+  return '= '+yen(b)}
 function rowHtml(x,i){var gc=x.k==='out'?gcol(x.g):'';return '<div class="fr '+x.k+'" data-i="'+i+'"'+(gc?' style="border-left-color:'+gc+'"':'')+'><input type="text" class="nm" list="fnames" placeholder="項目名(例: 家族カード)" value="'+esc(x.n)+'">'+
   (x.k==='out'?'<select class="gsel"><option value="">グループなし</option>'+groups.map(function(g){return '<option value="'+g.id+'"'+(x.g===g.id?' selected':'')+'>'+esc(g.n||'(名前なし)')+'</option>'}).join('')+'</select>':'')+
-  '<input type="text" class="ex" placeholder="金額 例: 12800/2" value="'+esc(x.e)+'"><button class="mv" data-half="1">÷2</button><button class="x" data-del="1">✕</button>'+(x.k==='out'?'<label class="fx"><input type="checkbox" class="fxc"'+(x.f?' checked':'')+'>固定費</label>':'')+'<div class="res">'+resText(x)+'</div></div>'}
+  '<input type="text" class="ex" placeholder="金額 例: 12800/2" value="'+esc(x.e)+'"><button class="mv" data-half="1">÷2</button><button class="x" data-del="1">✕</button>'+(x.k==='out'?'<label class="ol">他の人の負担額<input type="text" class="ot" placeholder="あれば入力 例: 8000(立替・折半)" value="'+esc(x.o||'')+'"></label>':'')+(x.k==='out'?'<label class="fx"><input type="checkbox" class="fxc"'+(x.f?' checked':'')+'>固定費</label>':'')+'<div class="res">'+resText(x)+'</div></div>'}
 function finSum(){var key=mk(vy,vm),t=finTotalsView(key);$('s_in').textContent=yen(t.i);$('s_out').textContent=yen(t.o);
   var b=t.i-t.o;$('s_bal').textContent=yen(b);$('s_bal').style.color=b<0?'#dc2626':'';
   var m={},none={i:0,o:0},h='';
@@ -592,7 +607,7 @@ function finSum(){var key=mk(vy,vm),t=finTotalsView(key);$('s_in').textContent=y
   if(none.o){var offN=grpOff.indexOf('')>=0;if(offN)offs.push('グループなし '+yen(none.o));h+=gsHtml('グループなし','#9ca3af',none,'',offN)}
   if(grpOff.length)h+='<button class="sec sm" data-eyeall="1" style="width:100%;margin-top:4px">非表示のグループを、すべて表示に戻す</button>';
   $('offNote').textContent=offs.length?'※ 非表示中のグループの支出を除いた金額です(支出・収支)。除外: '+offs.join('、'):'';
-  jobTotUi();$('grpSum').innerHTML=h||'<div class="info">項目にグループを選ぶと、ここにグループごとの合計が出ます</div>'}
+  jobTotUi();$('grpSum').innerHTML=h||'<div class="info">項目にグループを選ぶと、ここにグループごとの合計が出ます</div>';visMask()}
 function renderFin(){
   var key=mk(vy,vm),l=fin[key]||[],a='',b='';$('fmt').textContent=vy+'年'+(vm+1)+'月';
   l.forEach(function(x,i){if(x.k==='in')a+=rowHtml(x,i);else b+=rowHtml(x,i)});
@@ -608,9 +623,11 @@ $('pF').addEventListener('input',function(e){var gr=e.target.closest('.grow');if
   if(e.target.classList.contains('fxc')){x.f=e.target.checked;finSave();return}
   if(e.target.classList.contains('gsel')){x.g=e.target.value;row.style.borderLeftColor=gcol(x.g);finSum();finSave();return}
   if(e.target.classList.contains('nm'))x.n=e.target.value;
-  else{x.e=e.target.value;x.a=calc(x.e)||0;row.querySelector('.res').textContent=resText(x);finSum()}
+  else if(e.target.classList.contains('ot')){x.o=e.target.value;finSetA(x);row.querySelector('.res').textContent=resText(x);finSum()}
+  else{x.e=e.target.value;finSetA(x);row.querySelector('.res').textContent=resText(x);finSum()}
   finSave()});
 $('pF').addEventListener('click',function(e){var t=e.target,key=mk(vy,vm),d=t.dataset;
+  var vb=t.closest&&t.closest('[data-vis]');if(vb){var vk=vb.dataset.vis;vis[vk]=vis[vk]===false;save('st_vis_v1',vis);finSum();return}
   if(d.gadd!=null){groups.push({id:'g'+Date.now(),n:'',c:groups.length%PAL.length});grpSave();renderFin();var gi=document.querySelectorAll('#grpList .gname');gi[gi.length-1].focus();return}
   var gr=t.closest('.grow');
   if(gr&&d.gc!=null){var g=groups[+gr.dataset.gi];g.c=(g.c+1)%PAL.length;grpSave();renderFin();return}
@@ -620,12 +637,12 @@ $('pF').addEventListener('click',function(e){var t=e.target,key=mk(vy,vm),d=t.da
   var row=t.closest('.fr');
   if(row&&d.del){fin[key].splice(+row.dataset.i,1);finSave();renderFin();return}
   if(row&&d.half){var x=fin[key][+row.dataset.i],ex=(x.e||'').trim();if(!ex)return;
-    x.e=/[+\-*\/×÷]/.test(ex)?'('+ex+')/2':ex+'/2';x.a=calc(x.e)||0;
+    x.e=/[+\-*\/×÷]/.test(ex)?'('+ex+')/2':ex+'/2';finSetA(x);
     row.querySelector('.ex').value=x.e;row.querySelector('.res').textContent=resText(x);finSum();finSave();return}
   if(t.id==='fcopy'){var pk=vm===0?mk(vy-1,11):mk(vy,vm-1),src=(fin[pk]||[]).filter(function(x){return x.k==='out'});
     if(!src.length){alert('先月に、コピーできる支出の項目がありません');return}
     if((fin[key]||[]).length&&!confirm('今月の項目に、先月の支出の項目を追加しますか?\n(固定費は金額も、それ以外は項目名だけコピーします)'))return;
-    fin[key]=(fin[key]||[]).concat(src.map(function(x){return x.f?{k:'out',n:x.n,e:x.e,a:x.a,g:x.g||'',f:true}:{k:'out',n:x.n,e:'',a:0,g:x.g||'',f:false}}));finSave();renderFin()}
+    fin[key]=(fin[key]||[]).concat(src.map(function(x){return x.f?{k:'out',n:x.n,e:x.e,a:x.a,o:x.o||'',g:x.g||'',f:true}:{k:'out',n:x.n,e:'',a:0,o:'',g:x.g||'',f:false}}));finSave();renderFin()}
 });
 $('pF').addEventListener('change',function(e){if(e.target.closest('.grow'))renderFin()});
 $('fpm').onclick=function(){vm--;if(vm<0){vm=11;vy--}renderFin()};
@@ -1065,7 +1082,7 @@ $('job_l').addEventListener('click',function(e){var row=e.target.closest('.jr');
 var shMode='edit',shHideItems={},shHidden=[];
 function shGroupsData(){var L=fin[mk(vy,vm)]||[],out=[],defs=groups.map(function(g){return{id:g.id,n:g.n||'(名前なし)',c:PAL[g.c%PAL.length]}});
   defs.push({id:'',n:'グループなし',c:'#9ca3af'});
-  defs.forEach(function(d){var items=[];L.forEach(function(x,i){if(x.k==='out'&&(x.a||0)>0&&((gfind(x.g)?x.g:'')===d.id))items.push({i:i,n:x.n||'(名前なし)',a:x.a})});
+  defs.forEach(function(d){var items=[];L.forEach(function(x,i){if(x.k==='out'&&(x.a||0)>0&&((gfind(x.g)?x.g:'')===d.id))items.push({i:i,n:(x.n||'(名前なし)')+(hasOther(x)?'(折半)':''),a:x.a})});
     if(items.length){d.items=items;out.push(d)}});
   return out}
 function shFit(){var c=$('shCard'),w=$('shWrap'),u=shMode==='shot'?1.35:1.1,n=0;c.style.setProperty('--u',u);
@@ -1239,6 +1256,16 @@ $('sd_l').addEventListener('click',function(e){var row=e.target.closest('.sr');i
   if(e.target.dataset.sddel){side.days.splice(side.days.indexOf(x),1);sdSave();renderSide();return}
   if(e.target.dataset.sdok&&x.ok===false&&sdReady(x)){x.ok=true;delete x.mk;sdSave();var p=x.d.split('-');vy=+p[0];vm=+p[1]-1;renderSide();
     var r2=document.querySelector('#sd_l .sr[data-id="'+x.id+'"]');if(r2){try{r2.scrollIntoView({block:'center'})}catch(er){}}}});
+
+/* ---------- 収入・支出の表示/非表示 ---------- */
+var vis=load('st_vis_v1')||{in:true,out:true};
+function visUi(){['in','out'].forEach(function(k){var on=vis[k]!==false,K=k==='in'?'In':'Out';
+  $('vb'+K).hidden=!on;$('vn'+K).hidden=on;$('vis'+K+'Btn').innerHTML=on?EYE_ON:EYE_OFF;$('vis'+K+'Btn').setAttribute('aria-label',on?'非表示にする':'表示する')});
+  $('jobCard').hidden=vis.in===false;$('grpCard').hidden=vis.out===false}
+function visMask(){visUi();var mi=vis.in===false,mo=vis.out===false;
+  if(mi)$('s_in').textContent='＊＊＊＊';if(mo)$('s_out').textContent='＊＊＊＊';
+  if(mi||mo){$('s_bal').textContent='＊＊＊＊';$('s_bal').style.color=''}
+  if(mi)$('jobSum').textContent='';if(mo)$('offNote').textContent=''}
 
 bindOpts();renderSteps();setPhase('idle','🐾 待機中');idleView();restoreTimer();
 })();
